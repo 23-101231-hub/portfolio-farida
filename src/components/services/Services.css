@@ -1,0 +1,201 @@
+/* Uses --u (1 design pixel) from the page. */
+.services {
+  --pink: #ff0a7a;
+  --lime: #e4ff00;
+  position: relative;
+  color: #fff;
+}
+
+/* ---------- heading ---------- */
+
+/* same centred frame as the hero, so WHAT I DO lines up under PORTFOLIO
+   (title at 72 design px like PORTFOLIO, subtitle at 78 like the roles line) */
+.services__head {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(1462 * var(--u));
+  max-width: 100%;
+  margin: 0 auto;
+  padding: calc(90 * var(--u)) calc(88 * var(--u)) calc(70 * var(--u)) calc(72 * var(--u));
+}
+
+.services__title {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.2em;
+  margin: 0;
+  font-family: "Anton", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: calc(166 * var(--u));
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.services__word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.services__word > span {
+  display: inline-block;
+  transform: translateY(110%);
+}
+
+.services__word--lime {
+  color: var(--lime);
+}
+
+.is-in .services__word > span {
+  animation: services-up 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) calc(var(--i, 0) * 0.12s) both;
+}
+
+@keyframes services-up {
+  to { transform: none; }
+}
+
+.services__marks {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(62 * var(--u));
+  width: calc(40 * var(--u));
+  transform: rotate(-8deg) scale(0);
+}
+
+.is-in .services__marks {
+  animation: services-pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) 0.45s both;
+}
+
+@keyframes services-pop {
+  to { transform: rotate(-8deg) scale(1); }
+}
+
+/* hand-drawn pink star: draws itself, then wiggles */
+.services__star {
+  width: 0.5em;
+  margin-left: 0.35em;
+  margin-top: 0.02em;
+  overflow: visible;
+}
+
+.services__star path {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.is-in .services__star path {
+  animation: services-draw 0.9s ease-out 0.5s both;
+}
+
+.is-in .services__star {
+  animation: services-wiggle 3s ease-in-out 1.5s infinite;
+}
+
+@keyframes services-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes services-wiggle {
+  0%, 100% { transform: rotate(0); }
+  50% { transform: rotate(12deg) scale(1.06); }
+}
+
+.services__sub {
+  margin: calc(46 * var(--u)) 0 0 calc(6 * var(--u));
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(27 * var(--u));
+  letter-spacing: 0.01em;
+  color: #c9c9c9;
+  opacity: 0;
+}
+
+.is-in .services__sub {
+  animation: services-fade 0.7s ease 0.5s both;
+}
+
+@keyframes services-fade {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- the ring ---------- */
+
+.services__stage {
+  position: relative;
+  height: calc(530 * var(--u));
+  min-height: 360px;
+  background: transparent; /* same as the page (#111) */
+  overflow: hidden;
+}
+
+/* pink + lime light on the floor under the ring */
+.services__glow {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: min(70%, calc(820 * var(--u)));
+  height: 22%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 45% 55% at 25% 50%, rgba(255, 10, 122, 0.75), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 75% 50%, rgba(228, 255, 0, 0.6), transparent 70%);
+  filter: blur(28px);
+  opacity: 0;
+  transition: opacity 1.2s ease 0.6s;
+  pointer-events: none;
+}
+
+.is-in .services__glow {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .services__head {
+    width: auto;
+    padding: 64px 22px 36px;
+  }
+  .services__title {
+    font-size: 17vw;
+  }
+  .services__marks {
+    left: 6px;
+    top: 52px;
+    width: 26px;
+  }
+  .services__sub {
+    margin-top: 18px;
+    margin-left: 0;
+    font-size: 17px;
+  }
+  .services__stage {
+    height: 280px;
+    min-height: 0;
+  }
+  .services__glow {
+    width: 90%;
+    bottom: 12%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services *,
+  .services *::after {
+    animation: none !important;
+  }
+  .services__word > span,
+  .services__marks {
+    transform: none;
+  }
+  .services__sub {
+    opacity: 1;
+  }
+  .services__star path {
+    stroke-dashoffset: 0;
+  }
+}

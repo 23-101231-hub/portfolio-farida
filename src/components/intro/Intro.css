@@ -1,0 +1,296 @@
+/* Tall wrapper = the scroll length of the intro story. Raise it to make the story slower. */
+.intro-scroll {
+  position: relative;
+  height: 420vh;
+}
+
+/* the stage stays pinned while .intro-scroll scrolls past */
+.intro {
+  --pink: #fb0477;
+  --yellow: #eaff00;
+  --zoom: 0;
+  --open: 0;
+  --enter: 0;
+  position: sticky;
+  top: var(--nav-h, 0px); /* pinned just under the fixed nav */
+  height: calc(100vh - var(--nav-h, 0px));
+  height: calc(100svh - var(--nav-h, 0px));
+  overflow: hidden;
+  background: #111; /* same as the hero */
+  isolation: isolate;
+}
+
+/* ---------- 3D wall ---------- */
+
+.intro__scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none; /* clicks pass through to the section behind the wall (the phone) */
+  perspective-origin: 50% 46%;
+  --look-x: 0deg;
+  --look-y: 0deg;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.intro--started .intro__scene {
+  opacity: 1;
+}
+
+/* rig = entrance move, dolly = scroll zoom, wall = the curved screens */
+.intro__dolly {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* (no opacity on 3D elements: it flattens preserve-3d, so the fade lives on .intro__scene) */
+.intro__rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(-700px);
+}
+
+.intro--started .intro__rig {
+  animation: intro-dolly 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes intro-dolly {
+  from { transform: translateZ(-700px); }
+  to { transform: translateZ(0); }
+}
+
+.intro__wall {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform-style: preserve-3d;
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* one screen on the wall; its position along the curve is set from JS every frame */
+.intro__slot {
+  position: absolute;
+  left: 0;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.intro__slot > .screen {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* only the bottom row reflects on the floor */
+.intro__slot--bottom {
+  -webkit-box-reflect: below var(--reflect-gap) linear-gradient(transparent 55%, rgba(255, 255, 255, 0.3));
+}
+
+/* ---------- screens ---------- */
+
+.screen {
+  position: relative;
+  border-radius: 3px;
+  background: #050505;
+  overflow: hidden;
+}
+
+/* glass glare on top of every screen */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0%, transparent 38%);
+}
+
+.screen__inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+
+.screen__inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.screen__inner.is-idle {
+  visibility: hidden;
+}
+
+.screen__inner.is-on {
+  animation: crt-on 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) both;
+}
+
+.screen__inner.is-off {
+  animation: crt-off 0.38s cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+@keyframes crt-on {
+  0% { transform: scale(0, 0.006); filter: brightness(5); opacity: 1; }
+  30% { transform: scale(1, 0.006); filter: brightness(5); }
+  60% { transform: scale(1, 1.04); filter: brightness(2) saturate(1.4); }
+  100% { transform: none; filter: none; }
+}
+
+@keyframes crt-off {
+  0% { transform: none; filter: none; opacity: 1; }
+  45% { transform: scale(1, 0.006); filter: brightness(5); opacity: 1; }
+  100% { transform: scale(0, 0.006); filter: brightness(5); opacity: 0; }
+}
+
+/* placeholder "website" shown until real screenshots are added */
+.screen__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8%;
+  padding: 0 10%;
+  background:
+    radial-gradient(circle at 80% 60%, hsl(calc(var(--h) + 40) 90% 60% / 0.55), transparent 45%),
+    linear-gradient(135deg, hsl(var(--h) 70% 28%), hsl(calc(var(--h) + 30) 60% 8%));
+  font-family: system-ui, sans-serif;
+  color: #fff;
+}
+
+.screen__nav {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  right: 10%;
+  height: 4%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.screen__title {
+  font-weight: 800;
+  font-size: clamp(8px, 1.1vw, 18px);
+  letter-spacing: 0.02em;
+}
+
+.screen__btn {
+  width: 32%;
+  height: 9%;
+  border-radius: 99px;
+  background: hsl(calc(var(--h) + 40) 95% 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__scene,
+  .intro__rig,
+  .intro__wall {
+    transition: none !important;
+    animation: none !important;
+  }
+  .intro--started .intro__rig {
+    transform: none;
+  }
+  .screen__inner.is-on,
+  .screen__inner.is-off {
+    animation: none;
+  }
+}
+
+/* ---------- scroll story ---------- */
+
+/* the section behind the wall, clipped to the opening (same box as .intro__portal) */
+.intro__inside {
+  --w: calc(var(--open) * 58% + var(--enter) * 42%);
+  --h: calc(64% + var(--enter) * 36%);
+  --cy: calc(46% + var(--enter) * 4%);
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--cy) - var(--h) / 2)
+    calc((100% - var(--w)) / 2)
+    calc(100% - var(--cy) - var(--h) / 2)
+    calc((100% - var(--w)) / 2)
+  );
+  visibility: hidden;
+}
+
+.intro--started .intro__inside {
+  visibility: visible;
+}
+
+/* it fills the stage, which is shorter than the screen under a nav */
+.intro__inside .phone-sec {
+  height: 100%;
+}
+
+/* frame of the opening */
+.intro__portal {
+  position: absolute;
+  left: 50%;
+  top: calc(46% + var(--enter) * 4%);
+  width: calc(var(--open) * 58% + var(--enter) * 42% + 2px);
+  height: calc(64% + var(--enter) * 36%);
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(251, 4, 119, calc(1 - var(--enter) * 1.5));
+  border-radius: calc((1 - var(--enter)) * 6px);
+  box-shadow:
+    0 0 calc(20px + var(--open) * 60px) rgba(251, 4, 119, calc(0.85 - var(--enter))),
+    0 0 calc(60px + var(--open) * 140px) rgba(234, 255, 0, calc(0.4 - var(--enter) * 0.5));
+  opacity: calc(var(--open) * 30);
+  pointer-events: none;
+}
+
+/* bright seam of light while it is still opening */
+.intro__portal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95) 50%, transparent);
+  opacity: calc(1 - var(--open) * 2.2);
+}
+
+.intro__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5vh;
+  transform: translateX(-50%);
+  opacity: calc(1 - var(--zoom) * 10);
+  pointer-events: none;
+}
+
+.intro__hint span {
+  display: block;
+  font: 500 12px/1 system-ui, sans-serif;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  opacity: 0;
+}
+
+.intro__hint span::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 28px;
+  margin: 10px auto 0;
+  background: linear-gradient(var(--yellow), transparent);
+  animation: hint-drop 1.8s ease-in-out infinite;
+}
+
+.intro--started .intro__hint span {
+  animation: hint-in 1s ease 3.5s forwards;
+}
+
+@keyframes hint-in {
+  to { opacity: 1; }
+}
+
+@keyframes hint-drop {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}

@@ -1,0 +1,146 @@
+/* full-screen layer that blurs everything behind the keypad */
+.keypad {
+  --pink: #ff0a7a;
+  --lime: #e4ff00;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgba(0, 0, 0, 0.12);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: keypad-fade 0.35s ease both;
+}
+
+.keypad--closing {
+  animation: keypad-fade-out 0.28s ease both;
+}
+
+@keyframes keypad-fade {
+  from { background: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+
+@keyframes keypad-fade-out {
+  to { background: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); }
+}
+
+/* ---------- the card ---------- */
+
+.keypad__card {
+  --cw: min(500px, 90vw, 52vh); /* card width; padding and gaps scale with it */
+  width: var(--cw);
+  padding: calc(var(--cw) * 0.12) calc(var(--cw) * 0.125) calc(var(--cw) * 0.1);
+  box-sizing: border-box;
+  background: #08070b;
+  border: 4px solid var(--lime);
+  border-radius: 26px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  animation: card-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.keypad--closing .keypad__card {
+  animation: card-out 0.28s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+
+@keyframes card-in {
+  from { transform: translateY(40px) scale(0.7); opacity: 0; }
+}
+
+@keyframes card-out {
+  to { transform: translateY(30px) scale(0.85); opacity: 0; }
+}
+
+.keypad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--cw) * 0.05) calc(var(--cw) * 0.045);
+}
+
+/* ---------- keys ---------- */
+
+.keypad__key {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 0.95;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #5a5a5a;
+  border-radius: 22%;
+  background: #0b0a0e;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  /* the lime "base" under each key */
+  box-shadow: 4px 7px 0 var(--lime);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    border-color 0.2s ease;
+  animation: key-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.12s + var(--i) * 0.035s) backwards; /* backwards: so the press transform still works after */
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes key-in {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+.keypad__key:hover {
+  border-color: var(--pink);
+}
+
+.keypad__key:focus {
+  outline: none;
+}
+
+.keypad__key:focus-visible {
+  border-color: var(--lime);
+  outline: 2px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* pressed: the key sinks onto its lime base */
+.keypad__key:active,
+.keypad__key.is-pressed {
+  transform: translate(4px, 7px);
+  box-shadow: 0 0 0 var(--lime);
+}
+
+.keypad__num {
+  font-family: "Poppins", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: calc(var(--cw) * 0.13);
+  line-height: 1;
+  color: var(--pink);
+}
+
+/* the asterisk glyph is small in Poppins; make it match the other keys */
+.keypad__key[aria-label="*"] .keypad__num {
+  font-size: calc(var(--cw) * 0.2);
+  line-height: 0.6;
+  padding-top: 0.18em;
+}
+
+.keypad__label {
+  max-width: 94%;
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(var(--cw) * 0.03);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keypad,
+  .keypad__card,
+  .keypad__key {
+    animation: none;
+  }
+}

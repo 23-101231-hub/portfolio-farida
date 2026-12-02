@@ -1,0 +1,19 @@
+.about-page {
+  /* 1 design pixel: the page was designed at 1462 x 966 and scales to fit the screen */
+  --u: min(calc(100vw / 1462), calc(100vh / 966));
+  /* entrance timing: PORTFOLIO plays first, then the rest */
+  --after: 1.75s;
+  --nav-delay: 1.75s;
+  /* height of the fixed nav (pinned sections sit below it) */
+  --nav-h: calc(110 * var(--u));
+  min-height: 100vh;
+  overflow-x: clip; /* not "hidden": that would stop sticky sections from pinning */
+  background: #111;
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .about-page {
+    --nav-h: 64px;
+  }
+}
