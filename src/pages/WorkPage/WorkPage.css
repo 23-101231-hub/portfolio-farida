@@ -1,0 +1,26 @@
+.work-page {
+  /* 1 design pixel: the page was designed at 1462 x 966 and scales to fit the screen */
+  --u: min(calc(100vw / 1462), calc(100vh / 966));
+  --nav-delay: 0.2s;
+  --nav-h: calc(110 * var(--u));
+  min-height: 100vh;
+  overflow-x: clip; /* not "hidden": that would stop sticky sections from pinning */
+  background: #111;
+  color: #fff;
+}
+
+/* the projects show behind the nav */
+.work-page main {
+  margin-top: calc(-1 * var(--nav-h));
+}
+
+.work-page .navbar {
+  --line: rgba(255, 255, 255, 0.85);
+  background: none;
+}
+
+@media (max-width: 760px) {
+  .work-page {
+    --nav-h: 64px;
+  }
+}

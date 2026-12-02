@@ -1,0 +1,159 @@
+.work-roll {
+  --w: calc(541 * var(--u)); /* card width (the height follows each image, so nothing is cropped) */
+  --mid: calc(471 * var(--u)); /* centre of the middle screen, from the top */
+  position: relative;
+  height: calc(100vh + var(--scroll));
+  height: calc(100svh + var(--scroll));
+}
+
+/* the stage stays pinned while .work-roll scrolls past; it starts behind the nav */
+.work-roll__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- background: the current project, blurred ---------- */
+
+.work-roll__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.work-roll__bg img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  filter: blur(22px);
+  animation: work-roll-fade 0.7s ease both;
+}
+
+.work-roll__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3); /* keeps the nav and the title readable on light projects */
+}
+
+@keyframes work-roll-fade {
+  from { opacity: 0; }
+}
+
+/* ---------- screens ---------- */
+
+.work-roll__column {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(var(--nav-h, 0px) 0 0 0); /* the screens disappear at the nav's line, never behind it */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-roll__card {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: var(--mid);
+  translate: 0 -50%;
+  width: var(--w);
+  box-sizing: border-box;
+  border: 1.5px solid #e6d9ae;
+  border-radius: 3px;
+  overflow: hidden;
+  visibility: hidden; /* until it's placed */
+  will-change: transform;
+}
+
+.work-roll__card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto 1512 / 982; /* until the image loads */
+  display: block;
+}
+
+/* ---------- title: one word on each side of the screens ---------- */
+
+.work-roll__title {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: "Anton", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: min(7.4vw, calc(170 * var(--u)));
+  line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.work-roll__word {
+  position: absolute;
+  top: var(--mid); /* level with the middle screen */
+  width: calc(50% - 320 * var(--u)); /* the space beside the screens */
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.work-roll__word--left {
+  left: 0;
+}
+
+.work-roll__word--right {
+  right: 0;
+}
+
+.work-roll__word > span {
+  display: inline-block;
+  clip-path: inset(0 -10% 100% -10%);
+  translate: 0 30%;
+}
+
+.work-roll.is-playing .work-roll__word > span {
+  animation: work-roll-rise 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s both;
+}
+
+.work-roll.is-playing .work-roll__word--right > span {
+  animation-delay: 0.35s;
+}
+
+@keyframes work-roll-rise {
+  to { clip-path: inset(-20% -10% -20% -10%); translate: 0 0; }
+}
+
+@media (max-width: 760px) {
+  .work-roll {
+    --w: min(84vw, 60vh);
+    --mid: calc(35svh + var(--w) * 0.3);
+  }
+  /* no room beside the screens: the words go to the two sides above them */
+  .work-roll__title {
+    font-size: min(16.5vw, 9svh);
+  }
+  .work-roll__word {
+    top: calc(64px + 13svh / 2);
+    width: auto;
+  }
+  .work-roll__word--left {
+    left: 5vw;
+  }
+  .work-roll__word--right {
+    right: 5vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-roll__bg img {
+    animation: none;
+  }
+  .work-roll__word > span {
+    animation: none !important;
+    clip-path: none;
+    translate: 0 0;
+  }
+}

@@ -1,0 +1,70 @@
+.preloader {
+  --pink: #fb0477;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #111111;
+  transition: transform var(--exit) cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.preloader__logo {
+  width: min(70vw, 520px);
+  height: auto;
+  overflow: visible;
+  transition: transform var(--exit) cubic-bezier(0.76, 0, 0.24, 1),
+    opacity calc(var(--exit) * 0.6) ease;
+}
+
+.preloader__letter {
+  fill: var(--pink);
+  fill-opacity: 0;
+  fill-rule: evenodd;
+  stroke: var(--pink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    preloader-draw var(--draw) cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    preloader-fill calc(var(--draw) * 0.5) ease-out forwards;
+  animation-delay:
+    calc(var(--i) * var(--stagger)),
+    calc(var(--i) * var(--stagger) + var(--draw) * 0.75);
+}
+
+@keyframes preloader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes preloader-fill {
+  to {
+    fill-opacity: 1;
+  }
+}
+
+/* Exit: logo lifts away and the white curtain slides up */
+.preloader--leaving {
+  transform: translateY(-100%);
+}
+
+.preloader--leaving .preloader__logo {
+  transform: translateY(-40px) scale(0.92);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader__letter {
+    animation: none;
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+  .preloader,
+  .preloader__logo {
+    transition: none;
+  }
+}
