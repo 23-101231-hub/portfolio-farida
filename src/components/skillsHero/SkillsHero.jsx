@@ -1,12 +1,9 @@
-import { Link } from "react-router-dom";
 import limeMarks from "../../assets/lime.png";
 import { ArrowUpRight } from "../navbar/Navbar";
 import "./SkillsHero.css";
 
 export const SKILLS = ["UX/UI", "Branding", "Photography", "Coding", "Illustrations", "Reels", "3D Modelling"];
 const pad = (n) => String(n).padStart(2, "0");
-const LINKS = { "UX/UI": "/skills/ux-ui" };
-
 function Ribbon({ className, reverse }) {
   const run = [...SKILLS, ...SKILLS];
   return (
@@ -59,7 +56,6 @@ export default function SkillsHero({ play = true }) {
               <span className="skills-hero__num">{pad(i + 1)}</span>
               <span className="skills-hero__name">{s}</span>
               <ArrowUpRight className="skills-hero__arrow" />
-              {LINKS[s] && <Link to={LINKS[s]} className="skills-hero__link" aria-label={`Open ${s}`} />}
             </li>
           ))}
         </ol>

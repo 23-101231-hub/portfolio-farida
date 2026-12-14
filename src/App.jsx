@@ -82,7 +82,6 @@ function Pages() {
         <Route path="/resume" element={<ResumePage play={play} />} />
         <Route path="/skills" element={<SkillsPage play={play} />} />
         <Route path="/contact" element={<ContactPage play={play} />} />
-        <Route path="/skills/ux-ui" element={<ErrorPage play={play} />} />
         <Route path="*" element={<ErrorPage play={play} />} />
       </Routes>
     </>

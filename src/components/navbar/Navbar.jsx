@@ -12,6 +12,7 @@ const LINKS = [
   { label: "About", to: "/about" },
   { label: "Resume", to: "/resume" },
   { label: "Skills", to: "/skills" },
+  { label: "Blog", to: "/blog" },
   { label: "Contact", to: "/contact" },
 ];
 

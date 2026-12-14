@@ -25,11 +25,11 @@ export default function ErrorPage({ play = true }) {
         <p className="error__sub">It got lost, or I'm still working on it.</p>
 
         <div className="error__actions">
-          <Link to="/skills" className="error__btn error__btn--lime">
-            Back to skills <ArrowUpRight className="error__arrow" />
-          </Link>
-          <Link to="/home" className="error__btn error__btn--ghost">
+          <Link to="/home" className="error__btn error__btn--lime">
             Go home <ArrowUpRight className="error__arrow" />
+          </Link>
+          <Link to="/work" className="error__btn error__btn--ghost">
+            See my work <ArrowUpRight className="error__arrow" />
           </Link>
         </div>
       </main>

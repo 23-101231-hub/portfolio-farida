@@ -28,7 +28,8 @@ const PAGES = [
   { name: "Gallery", to: "/gallery", note: "A 3D walk through the work" },
   { name: "About", to: "/about" },
   { name: "Resume", to: "/resume", note: "With the CV to download" },
-  { name: "Skills", to: "/skills", sub: [{ name: "UX/UI → Error page", to: "/skills/ux-ui" }] },
+  { name: "Skills", to: "/skills" },
+  { name: "Blog", to: "/blog", note: "Opens the error page" },
   { name: "Contact", to: "/contact" },
 ];
 
