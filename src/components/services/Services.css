@@ -1,4 +1,3 @@
-/* Uses --u (1 design pixel) from the page. */
 .services {
   --pink: #ff0a7a;
   --lime: #e4ff00;
@@ -6,10 +5,6 @@
   color: #fff;
 }
 
-/* ---------- heading ---------- */
-
-/* same centred frame as the hero, so WHAT I DO lines up under PORTFOLIO
-   (title at 72 design px like PORTFOLIO, subtitle at 78 like the roles line) */
 .services__head {
   position: relative;
   box-sizing: border-box;
@@ -71,7 +66,6 @@
   to { transform: rotate(-8deg) scale(1); }
 }
 
-/* hand-drawn pink star: draws itself, then wiggles */
 .services__star {
   width: 0.5em;
   margin-left: 0.35em;
@@ -124,17 +118,14 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- the ring ---------- */
-
 .services__stage {
   position: relative;
   height: calc(530 * var(--u));
   min-height: 360px;
-  background: transparent; /* same as the page (#111) */
+  background: transparent;
   overflow: hidden;
 }
 
-/* pink + lime light on the floor under the ring */
 .services__glow {
   position: absolute;
   left: 50%;

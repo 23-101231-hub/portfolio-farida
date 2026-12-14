@@ -4,17 +4,14 @@ import limeMarks from "../../assets/lime.png";
 import { makeServiceCards } from "./serviceCards";
 import "./Services.css";
 
-// "What I do": the title, then a rotating 3D ring of service cards (React Bits CircularCarousel).
 export default function Services() {
   const ref = useRef(null);
   const [inView, setInView] = useState(false);
   const [cards, setCards] = useState(null);
 
-  // build the card images once (they use the Bebas font, so wait for it)
   useEffect(() => {
     let alive = true;
     makeServiceCards().then((list) => {
-      // twice around the ring so it looks full, like the design
       if (alive) setCards([...list, ...list]);
     });
     return () => {
@@ -22,7 +19,6 @@ export default function Services() {
     };
   }, []);
 
-  // play the title animation when the section scrolls into view
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setInView(true), { threshold: 0.25 });
     io.observe(ref.current);

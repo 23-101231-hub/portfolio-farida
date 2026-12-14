@@ -6,8 +6,6 @@ import photo4 from "../../assets/photo4.png";
 import { ArrowUpRight } from "../navbar/Navbar";
 import "./MadeLately.css";
 
-// Section 3: "Things I've made lately" — a fan of cards that keeps turning around a centre circle.
-
 const Plus = ({ className }) => (
   <svg className={className} viewBox="0 0 20 20" aria-hidden="true">
     <path d="M10 1v18M1 10h18" stroke="currentColor" strokeWidth="1.6" fill="none" />
@@ -43,7 +41,6 @@ function BrandCard() {
       <span className="lately-card__bracket lately-card__bracket--bl" />
       <span className="lately-card__reg">®</span>
       <svg className="lately-card__shapes" viewBox="0 0 200 200" aria-hidden="true">
-        {/* four quarter circles, pinwheel style */}
         <path d="M95 95 L0 95 A95 95 0 0 1 95 0 Z" />
         <path d="M105 0 L105 95 A95 95 0 0 0 200 0 Z" />
         <path d="M95 200 L95 105 A95 95 0 0 0 0 200 Z" />
@@ -134,7 +131,6 @@ function ReelsCard() {
   );
 }
 
-// 10 different cards, 36° apart all the way round the circle
 const CARDS = [
   <PhotoCard src={photo1} n={1} alt="Little boy waving in a village lane" accent="checker" />,
   <BrandCard />,
@@ -161,7 +157,6 @@ export default function MadeLately() {
     return () => io.disconnect();
   }, []);
 
-  // scrolling turns the fan a little more (on top of its slow, constant rotation)
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -169,7 +164,7 @@ export default function MadeLately() {
       const el = ref.current;
       if (!el || !turnRef.current) return;
       const r = el.getBoundingClientRect();
-      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height); // 0 -> 1 while it crosses the screen
+      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height);
       turnRef.current.style.transform = `rotate(${(p - 0.5) * 50}deg)`;
     };
     const onScroll = () => {
@@ -186,7 +181,6 @@ export default function MadeLately() {
   return (
     <section ref={ref} className={`lately ${inView ? "is-in" : ""}`} aria-labelledby="lately-title">
       <div className="lately__frame">
-        {/* the fan: turns slowly forever; scrolling adds a bit more */}
         <div ref={turnRef} className="lately__turn">
           <div className="lately__ring">
             {SLOTS.map((card, i) => (
@@ -197,7 +191,6 @@ export default function MadeLately() {
           </div>
         </div>
 
-        {/* centre circle */}
         <div className="lately__circle">
           <svg className="lately__orbit-text" viewBox="0 0 200 200" aria-hidden="true">
             <defs>

@@ -2,17 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import LOGO_LETTERS from "./logoPaths";
 import "./Preloader.css";
 
-// Timing (ms) — keep in sync with the CSS delays below.
-const STAGGER = 450; // gap between letters starting to draw
-const DRAW = 1100; // how long one letter takes to draw
-const HOLD = 700; // pause on the finished logo
-const EXIT = 900; // curtain slide-up duration
+const STAGGER = 450;
+const DRAW = 1100;
+const HOLD = 700;
+const EXIT = 900;
 
 const DRAW_DONE = STAGGER * (LOGO_LETTERS.length - 1) + DRAW;
 
-// onLeave: called when the curtain starts sliding up. onFinish: when it's gone.
 export default function Preloader({ onLeave, onFinish }) {
-  const [phase, setPhase] = useState("drawing"); // drawing -> leaving -> gone
+  const [phase, setPhase] = useState("drawing");
   const cb = useRef({ onLeave, onFinish });
   cb.current = { onLeave, onFinish };
 

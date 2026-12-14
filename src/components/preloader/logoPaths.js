@@ -1,4 +1,3 @@
-// Traced from the Fofa logo (viewBox 0 0 572 286). Order = drawing order.
 const LOGO_LETTERS = [
   {
     "id": "F",

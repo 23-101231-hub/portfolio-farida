@@ -1,15 +1,11 @@
 import { useEffect, useRef } from "react";
 
-// A photo made of particles: the mouse scatters them and drags them along with it,
-// then they drift back to their places and the photo comes back together.
-// Only the particles that moved are drawn as particles; everything else stays the sharp image.
-
-const MAX_PARTICLES = 38000; // more = finer grain, but heavier
-const RADIUS = 0.05; // mouse reach, as a fraction of the photo width (smaller = smaller circle)
-const PUSH = 5; // how hard the mouse pushes particles away
-const DRAG = 0.55; // how much particles follow the mouse's movement
-const SPRING = 0.014; // how quickly they return home (higher = faster)
-const FRICTION = 0.9; // 1 = slide forever, lower = stop sooner
+const MAX_PARTICLES = 38000;
+const RADIUS = 0.05;
+const PUSH = 5;
+const DRAG = 0.55;
+const SPRING = 0.014;
+const FRICTION = 0.9;
 
 export default function ParticlePhoto({ src, alt, className }) {
   const wrapRef = useRef(null);
@@ -24,8 +20,8 @@ export default function ParticlePhoto({ src, alt, className }) {
     const ctx = canvas.getContext("2d");
 
     let n = 0;
-    let size = 3; // particle size in px
-    let hx, hy, x, y, vx, vy, col, rnd; // particle data
+    let size = 3;
+    let hx, hy, x, y, vx, vy, col, rnd;
     let W = 0;
     let H = 0;
     let dpr = 1;
@@ -33,7 +29,6 @@ export default function ParticlePhoto({ src, alt, className }) {
     let calm = 0;
     const mouse = { x: -1e4, y: -1e4, vx: 0, vy: 0, inside: false, last: null };
 
-    // turn the image (at its on-screen size) into particles
     const build = () => {
       W = Math.round(img.clientWidth);
       H = Math.round(img.clientHeight);
@@ -54,7 +49,7 @@ export default function ParticlePhoto({ src, alt, className }) {
       for (let py = 0; py < H; py += size) {
         for (let px = 0; px < W; px += size) {
           const i = (py * W + px) * 4;
-          if (data[i + 3] < 120) continue; // skip the transparent background
+          if (data[i + 3] < 120) continue;
           list.push(px, py, `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`);
         }
       }
@@ -71,7 +66,7 @@ export default function ParticlePhoto({ src, alt, className }) {
         hx[k] = x[k] = list[k * 3];
         hy[k] = y[k] = list[k * 3 + 1];
         col[k] = list[k * 3 + 2];
-        rnd[k] = 0.55 + Math.random() * 0.9; // each particle reacts a bit differently
+        rnd[k] = 0.55 + Math.random() * 0.9;
       }
     };
 
@@ -102,7 +97,6 @@ export default function ParticlePhoto({ src, alt, className }) {
       return moving / (n || 1);
     };
 
-    // sharp image, with the moved particles cut out of their home spots and drawn where they are now
     const draw = () => {
       ctx.clearRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
@@ -124,7 +118,6 @@ export default function ParticlePhoto({ src, alt, className }) {
       draw();
       calm = moving < 0.25 && !mouse.inside ? calm + 1 : 0;
       if (calm > 20) {
-        // everything is home: back to the sharp image
         wrap.classList.remove("is-scattered");
         raf = 0;
         return;

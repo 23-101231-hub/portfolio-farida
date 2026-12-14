@@ -3,13 +3,16 @@ import { Link, NavLink } from "react-router-dom";
 import LOGO_LETTERS from "../preloader/logoPaths";
 import "./Navbar.css";
 
-// `to` = a page (gets the underline while you're on it); `href` = a section link.
 const LINKS = [
   { label: "Home", to: "/home" },
-  { label: "Work", to: "/work" },
+  { label: "Work", to: "/work", end: false },
+  { label: "Categories", to: "/categories" },
+  { label: "Gallery", to: "/gallery" },
+  { label: "VR", to: "/vr" },
   { label: "About", to: "/about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
+  { label: "Resume", to: "/resume" },
+  { label: "Skills", to: "/skills" },
+  { label: "Contact", to: "/contact" },
 ];
 
 export function ArrowUpRight({ className }) {
@@ -22,7 +25,7 @@ export function ArrowUpRight({ className }) {
 
 function NavItem({ link, onClick }) {
   return link.to ? (
-    <NavLink to={link.to} className={({ isActive }) => (isActive ? "is-active" : "")} end onClick={onClick}>
+    <NavLink to={link.to} className={({ isActive }) => (isActive ? "is-active" : "")} end={link.end !== false} onClick={onClick}>
       {link.label}
     </NavLink>
   ) : (
@@ -32,12 +35,10 @@ function NavItem({ link, onClick }) {
   );
 }
 
-// `play`: run the entrance animation (it waits for --nav-delay, set by the page).
 export default function Navbar({ play = true }) {
-  const [open, setOpen] = useState(false); // the menu on small screens
+  const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
-  // while open: no page scrolling; Escape or a wider screen closes it
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && setOpen(false);
@@ -75,9 +76,9 @@ export default function Navbar({ play = true }) {
       </nav>
 
       <div className="navbar__cta-cell">
-        <a className="navbar__cta" href="#contact" onClick={close}>
+        <Link className="navbar__cta" to="/contact" onClick={close}>
           Get in touch <ArrowUpRight className="navbar__arrow" />
-        </a>
+        </Link>
         <button
           type="button"
           className={`navbar__burger ${open ? "is-open" : ""}`}
@@ -91,7 +92,6 @@ export default function Navbar({ play = true }) {
         </button>
       </div>
 
-      {/* small screens: full-screen menu under the bar */}
       <nav id="navbar-menu" className={`navbar__menu ${open ? "is-open" : ""}`} aria-label="Menu">
         {LINKS.map((l, i) => (
           <span key={l.label} className="navbar__menu-item" style={{ "--i": i }}>

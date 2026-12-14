@@ -1,0 +1,490 @@
+.call {
+  --pink: #ff0a7a;
+  --lime: #e4ff00;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: calc(40 * var(--u));
+  box-sizing: border-box;
+  width: calc(1462 * var(--u));
+  max-width: 100%;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(120 * var(--u)) calc(90 * var(--u)) calc(80 * var(--u));
+  color: #fff;
+  overflow: hidden;
+}
+
+.call__kicker {
+  margin: 0 0 calc(18 * var(--u));
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(24 * var(--u));
+  letter-spacing: 0.04em;
+  color: var(--pink);
+  opacity: 0;
+}
+
+.call__title {
+  position: relative;
+  margin: 0;
+  font-family: "Anton", "Impact", sans-serif;
+  font-weight: 400;
+  font-size: calc(150 * var(--u));
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+.call__title em {
+  font-style: normal;
+  color: var(--lime);
+}
+
+.call__word {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.call__word > span {
+  display: inline-block;
+  transform: translateY(110%);
+}
+
+.call__marks {
+  position: absolute;
+  left: calc(-46 * var(--u));
+  top: calc(-20 * var(--u));
+  width: calc(40 * var(--u));
+  transform: rotate(-8deg) scale(0);
+}
+
+.call__sub {
+  max-width: calc(460 * var(--u));
+  margin: calc(34 * var(--u)) 0 0;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(20 * var(--u));
+  line-height: 1.5;
+  color: #bdbdbd;
+  opacity: 0;
+}
+
+.call.is-in .call__kicker,
+.call.is-in .call__sub {
+  animation: call-fade 0.7s ease 0.5s both;
+}
+
+.call.is-in .call__word > span {
+  animation: call-up 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.1) calc(var(--i, 0) * 0.12s) both;
+}
+
+.call.is-in .call__marks {
+  animation: call-pop 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) 0.45s both;
+}
+
+@keyframes call-up {
+  to { transform: none; }
+}
+
+@keyframes call-fade {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes call-pop {
+  to { transform: rotate(-8deg) scale(1); }
+}
+
+.call__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(700 * var(--u));
+}
+
+.call__pulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(380 * var(--u));
+  aspect-ratio: 1;
+  border: 2px solid var(--lime);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.call.is-in.is-ringing .call__pulse {
+  animation: call-pulse 1.6s ease-out var(--d, 0s) infinite;
+}
+
+@keyframes call-pulse {
+  from { opacity: 0.8; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(2); }
+}
+
+.call__phone {
+  position: relative;
+  z-index: 1;
+  width: calc(320 * var(--u));
+  aspect-ratio: 9 / 18.5;
+  padding: calc(12 * var(--u));
+  box-sizing: border-box;
+  border-radius: calc(56 * var(--u));
+  background: #050505;
+  box-shadow:
+    0 0 0 calc(3 * var(--u)) var(--lime),
+    calc(18 * var(--u)) calc(22 * var(--u)) 0 0 var(--pink),
+    0 calc(40 * var(--u)) calc(80 * var(--u)) rgba(0, 0, 0, 0.6);
+  transform: rotate(-6deg) translateY(60px);
+  opacity: 0;
+  transition: transform 0.9s cubic-bezier(0.2, 1.2, 0.4, 1), opacity 0.6s ease;
+}
+
+.call.is-in .call__phone {
+  transform: rotate(-6deg);
+  opacity: 1;
+}
+
+.call.is-talking .call__phone,
+.call.is-declined .call__phone {
+  transform: rotate(0deg);
+}
+
+.call.is-in .call__phone.is-shaking {
+  animation: call-shake 2.2s ease-in-out infinite;
+}
+
+@keyframes call-shake {
+  0%, 30%, 100% { transform: rotate(-6deg); }
+  3%, 9%, 15%, 21%, 27% { transform: rotate(-10deg) translateX(-4px); }
+  6%, 12%, 18%, 24% { transform: rotate(-2deg) translateX(4px); }
+}
+
+.call__island {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(26 * var(--u));
+  width: calc(96 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: 999px;
+  background: #000;
+  translate: -50% 0;
+}
+
+.call__screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(44 * var(--u));
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 10, 122, 0.45), transparent 60%),
+    radial-gradient(circle at 50% 110%, rgba(228, 255, 0, 0.25), transparent 55%),
+    #161616;
+  font-family: "Bebas Neue", sans-serif;
+  text-align: center;
+}
+
+.call__screen > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(76 * var(--u)) calc(24 * var(--u)) calc(34 * var(--u));
+  animation: call-screen 0.4s ease both;
+}
+
+@keyframes call-screen {
+  from { opacity: 0; transform: scale(0.96); }
+}
+
+.call__status {
+  margin: 0;
+  font-size: calc(15 * var(--u));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #bdbdbd;
+}
+
+.call__status span {
+  margin-left: 0.5em;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.call__avatar {
+  display: grid;
+  place-items: center;
+  width: calc(130 * var(--u));
+  aspect-ratio: 1;
+  margin-top: calc(46 * var(--u));
+  border-radius: 50%;
+  background: #000;
+  box-shadow: 0 0 0 calc(8 * var(--u)) rgba(255, 255, 255, 0.08);
+}
+
+.call__avatar svg {
+  width: 72%;
+  fill: var(--pink);
+}
+
+.call__name {
+  margin: calc(20 * var(--u)) 0 0;
+  font-family: "Anton", sans-serif;
+  font-size: calc(36 * var(--u));
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.call__note {
+  margin: calc(8 * var(--u)) 0 0;
+  font-size: calc(15 * var(--u));
+  color: #9a9a9a;
+}
+
+.call__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  width: 100%;
+  margin-top: auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.call__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(12 * var(--u));
+  height: calc(54 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--face);
+  color: var(--ink);
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(26 * var(--u));
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.call__btn--accept {
+  --face: var(--lime);
+  --ink: #111;
+  order: -1;
+}
+
+.call__btn--decline {
+  --face: var(--pink);
+  --ink: #fff;
+}
+
+.call__btn svg {
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  fill: currentColor;
+}
+
+.call__btn--decline svg {
+  transform: rotate(135deg);
+}
+
+.call__btn--accept svg {
+  animation: call-hop 1.1s ease-in-out infinite;
+}
+
+.call__btn:hover {
+  transform: scale(1.04);
+}
+
+.call__btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+.call__btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@keyframes call-hop {
+  0%, 60%, 100% { transform: none; }
+  30% { transform: rotate(-18deg) scale(1.15); }
+}
+
+.call__talking {
+  padding-top: calc(70 * var(--u)) !important;
+}
+
+.call__display {
+  min-height: 1.1em;
+  margin: calc(16 * var(--u)) 0 calc(20 * var(--u));
+  font-family: "Anton", sans-serif;
+  font-size: calc(38 * var(--u));
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.call__pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(12 * var(--u)) calc(14 * var(--u));
+  width: 100%;
+}
+
+.call__key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 0;
+  border: calc(2 * var(--u)) solid rgba(255, 255, 255, 0.16);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+}
+
+.call__key:hover {
+  border-color: var(--lime);
+  background: rgba(228, 255, 0, 0.1);
+}
+
+.call__key.is-pressed {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #111;
+  transform: scale(0.92);
+}
+
+.call__key:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+.call__num {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(28 * var(--u));
+  line-height: 1;
+}
+
+.call__label {
+  margin-top: calc(3 * var(--u));
+  font-size: calc(9.5 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.call__declined {
+  justify-content: center;
+  gap: calc(16 * var(--u));
+}
+
+.call__declined .call__status {
+  position: absolute;
+  top: calc(76 * var(--u));
+}
+
+.call__sad {
+  margin: 0 0 calc(18 * var(--u));
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(58 * var(--u));
+  color: var(--pink);
+  rotate: -5deg;
+}
+
+.call__pill {
+  width: 88%;
+  height: calc(50 * var(--u));
+  border: calc(3 * var(--u)) solid #fff;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(24 * var(--u));
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.3s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.call__pill:hover {
+  background: #fff;
+  color: #111;
+}
+
+.call__pill--lime {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: #111;
+}
+
+.call__pill--lime:hover {
+  border-color: var(--pink);
+  background: var(--pink);
+  color: #fff;
+}
+
+.call__pill:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .call {
+    grid-template-columns: 1fr;
+    width: auto;
+    min-height: 0;
+    padding: 70px 22px 70px;
+    gap: 30px;
+  }
+  .call__kicker {
+    font-size: 16px;
+  }
+  .call__title {
+    font-size: 17vw;
+  }
+  .call__marks {
+    left: auto;
+    right: 6px;
+    top: 0;
+    width: 26px;
+  }
+  .call__sub {
+    font-size: 15px;
+    margin-top: 18px;
+    max-width: none;
+  }
+  .call__stage {
+    min-height: 0;
+    padding: 20px 0 10px;
+    --u: calc(260px / 320);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .call *,
+  .call .call__phone.is-shaking {
+    animation: none !important;
+  }
+  .call__word > span,
+  .call__marks {
+    transform: none;
+  }
+  .call__kicker,
+  .call__sub,
+  .call__phone {
+    opacity: 1;
+  }
+}

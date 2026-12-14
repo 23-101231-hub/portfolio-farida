@@ -3,15 +3,12 @@ import * as THREE from "three";
 import PROJECTS from "../intro/projects";
 import "./PortfolioRibbon.css";
 
-// About page, section 2: a curved ribbon of projects that slides from right to left between two neon lines,
-// with their reflection below (drawn with WebGL / three.js).
-
-const SECONDS_PER_SCREEN = 4; // ribbon speed: seconds to slide one project over (higher = slower)
-const RATIO = 1512 / 982; // project screenshots, so nothing gets cropped
-const EDGE = 0.7; // ribbon height at the sides, as a fraction of the middle
-const SEGMENTS = 24; // how smoothly each project bends
+const SECONDS_PER_SCREEN = 4;
+const RATIO = 1512 / 982;
+const EDGE = 0.7;
+const SEGMENTS = 24;
 const LINE_SEGMENTS = 280;
-const REFLECTION = 0.75; // how much of each project is reflected below it
+const REFLECTION = 0.75;
 const LIME = "#e4ff00";
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -19,16 +16,14 @@ const ease = (x) => x * x * (3 - 2 * x);
 
 const ITEMS = PROJECTS.filter((p) => p.image);
 
-// All in px. `u` is the distance along the ribbon, `x` the distance from the middle of the screen.
 function layoutFor(vw, vh) {
-  const h = Math.min(vh * 0.42, (vw * (vw < 700 ? 0.74 : 0.36)) / RATIO); // height in the middle
+  const h = Math.min(vh * 0.42, (vw * (vw < 700 ? 0.74 : 0.36)) / RATIO);
   const w = h * RATIO;
-  const pitch = w + h * 0.045; // a project and the gap after it
-  const cy = vh * 0.4; // ribbon centre, from the top
+  const pitch = w + h * 0.045;
+  const cy = vh * 0.4;
   const bulge = Math.max(vw * 0.3, w * 0.55);
   const scale = (x) => EDGE + (1 - EDGE) * Math.exp(-((x / bulge) ** 2));
 
-  // x for each u: things get narrower where the ribbon gets lower
   const du = 2;
   const xs = [0];
   while (xs[xs.length - 1] < vw * 0.8) {
@@ -51,11 +46,11 @@ function layoutFor(vw, vh) {
     cy,
     scale,
     xOf,
-    reach: vw / 2 / EDGE + 2 * pitch, // how far along the ribbon is worth drawing
+    reach: vw / 2 / EDGE + 2 * pitch,
   };
 }
 
-const VERT = /* glsl */ `
+const VERT =  `
   varying vec2 vUv;
   varying float vX;
   void main() {
@@ -65,8 +60,7 @@ const VERT = /* glsl */ `
   }
 `;
 
-// uReveal: the entrance, from the middle outwards
-const REVEAL = /* glsl */ `
+const REVEAL =  `
   uniform float uReveal;
   uniform float uHalf;
   varying float vX;
@@ -76,7 +70,7 @@ const REVEAL = /* glsl */ `
   }
 `;
 
-const PANEL_FRAG = /* glsl */ `
+const PANEL_FRAG =  `
   ${REVEAL}
   varying vec2 vUv;
   uniform sampler2D map;
@@ -86,7 +80,7 @@ const PANEL_FRAG = /* glsl */ `
   }
 `;
 
-const BACK_FRAG = /* glsl */ `
+const BACK_FRAG =  `
   ${REVEAL}
   void main() {
     float r = reveal();
@@ -94,27 +88,24 @@ const BACK_FRAG = /* glsl */ `
   }
 `;
 
-// neon: a thin bright core with a soft halo
-const LINE_FRAG = /* glsl */ `
+const LINE_FRAG =  `
   ${REVEAL}
   varying vec2 vUv;
   uniform vec3 uLime;
   void main() {
     float d = abs(vUv.y * 2.0 - 1.0);
     float core = 1.0 - smoothstep(0.04, 0.1, d);
-    float halo = pow(1.0 - d, 3.0) * 0.14; // kept low, so the screens stand out
+    float halo = pow(1.0 - d, 3.0) * 0.14;
     vec3 lit = uLime * (core * 0.68 + halo) * reveal();
     gl_FragColor = vec4(lit, min(1.0, max(lit.r, max(lit.g, lit.b))));
   }
 `;
 
-// reflection: the project itself, mirrored, softly blurred and fading out
-const GLOW_FRAG = /* glsl */ `
+const GLOW_FRAG =  `
   ${REVEAL}
   varying vec2 vUv;
   uniform sampler2D map;
   void main() {
-    // blurrier the further from the screen
     vec3 img = vec3(0.0);
     float spread = 0.15 + (1.0 - vUv.y);
     vec2 at = vec2(vUv.x, (1.0 - vUv.y) * ${REFLECTION});
@@ -132,7 +123,6 @@ const GLOW_FRAG = /* glsl */ `
   }
 `;
 
-// a strip of quads: 2 rows of vertices, moved by hand every frame
 function stripGeometry(segments) {
   const g = new THREE.BufferGeometry();
   const n = segments + 1;
@@ -151,9 +141,8 @@ function stripGeometry(segments) {
   return g;
 }
 
-// `start`: allowed to play; it then begins when the section comes into view.
 export default function PortfolioRibbon({ start = true }) {
-  const [seen, setSeen] = useState(false); // the section has come into view
+  const [seen, setSeen] = useState(false);
   const started = start && seen;
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
@@ -193,8 +182,6 @@ export default function PortfolioRibbon({ start = true }) {
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneMinusSrcAlphaFactor,
     };
-    // light: added on top of whatever is behind
-    // (alpha follows the brightness: the browser would cut light brighter than its alpha)
     const light = {
       blending: THREE.CustomBlending,
       blendSrc: THREE.OneFactor,
@@ -224,7 +211,6 @@ export default function PortfolioRibbon({ start = true }) {
       return mesh;
     };
 
-    // the ribbon's backing and neon lines
     const back = addStrip(LINE_SEGMENTS, BACK_FRAG, {}, normal, 1);
     const top = addStrip(LINE_SEGMENTS, LINE_FRAG, lineShared, light, 3);
     const bottom = addStrip(LINE_SEGMENTS, LINE_FRAG, lineShared, light, 3);
@@ -251,8 +237,6 @@ export default function PortfolioRibbon({ start = true }) {
     resize();
     window.addEventListener("resize", resize);
 
-    // Bend a strip from u0 to u1. `edges(s, out)` gives its top and bottom, in px from the
-    // ribbon's centre (s: ribbon height there, 0-1).
     const out = [0, 0];
     const bend = (mesh, u0, u1, midY, edges) => {
       const { position } = mesh.geometry.attributes;
@@ -271,7 +255,7 @@ export default function PortfolioRibbon({ start = true }) {
       const { h, w, pitch, reach } = L;
       const track = pitch * ITEMS.length;
       const midY = L.vh / 2 - L.cy;
-      const line = h * 0.55; // neon lines: distance from the centre
+      const line = h * 0.55;
       const halo = Math.max(16, h * 0.1);
 
       const strip = (mesh, edges) => bend(mesh, -reach, reach, midY, edges);
@@ -290,7 +274,7 @@ export default function PortfolioRibbon({ start = true }) {
 
       panels.forEach(({ glow, screen }, i) => {
         let u = i * pitch - moved;
-        u = ((((u + track / 2) % track) + track) % track) - track / 2; // wrap around
+        u = ((((u + track / 2) % track) + track) % track) - track / 2;
         const visible = Math.abs(u) < reach;
         screen.visible = visible;
         glow.visible = visible;
@@ -320,8 +304,7 @@ export default function PortfolioRibbon({ start = true }) {
       before = now;
 
       const r = stage.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return; // out of view: nothing to draw
-      // right to left
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
       if (!reduce) moved += (L.pitch / SECONDS_PER_SCREEN) * dt;
       shared.uReveal.value = reduce ? 1 : ease(clamp01((now - t0) / 1800));
       draw(moved);
@@ -344,7 +327,6 @@ export default function PortfolioRibbon({ start = true }) {
     >
       <canvas ref={canvasRef} className="ribbon__canvas" aria-hidden="true" />
 
-      {/* project names for screen readers (the projects themselves are drawn on the canvas) */}
       <ul className="ribbon__sr">
         {ITEMS.map((p) => (
           <li key={p.title}>{p.title}</li>

@@ -1,11 +1,10 @@
 import Navbar from "../../components/navbar/Navbar";
 import Hero from "../../components/hero/Hero";
 import PortfolioRibbon from "../../components/portfolioRibbon/PortfolioRibbon";
+import AboutRoles from "../../components/aboutRoles/AboutRoles";
 import Footer from "../../components/footer/Footer";
 import "./AboutPage.css";
 
-// About page (key 2 on the phone keypad).
-// `play` waits for the preloader to leave, so the entrance isn't hidden behind it.
 export default function AboutPage({ play = true }) {
   return (
     <div className="about-page">
@@ -13,6 +12,7 @@ export default function AboutPage({ play = true }) {
       <main>
         <Hero play={play} />
         <PortfolioRibbon start={play} />
+        <AboutRoles />
       </main>
       <Footer />
     </div>

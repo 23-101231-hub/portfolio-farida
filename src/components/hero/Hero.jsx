@@ -7,8 +7,6 @@ import "./Hero.css";
 
 const TITLE = "PORTFOLIO";
 
-// `play`: start the animations. PORTFOLIO comes first (each letter drops in, typed one by one),
-// then everything else (timed with --after, set on the page).
 export default function Hero({ play = true }) {
   return (
     <section className={`hero ${play ? "is-playing" : ""}`} aria-label="Intro">

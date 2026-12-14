@@ -1,43 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import * as THREE from "three";
-import PROJECTS from "../intro/projects";
+import WEBSITES, { DEVICES } from "../intro/projects";
 import limeMarks from "../../assets/lime.png";
 import { ArrowUpRight } from "../navbar/Navbar";
 import "./ProjectsOrbit.css";
 
-// Section 2 — scroll story (drawn with WebGL / three.js, the words are HTML on top):
-//  1. WHAT I DO, big: the words slide in with a glitch (the same move they leave with).
-//     This is the only part that plays by itself. Then, with the scroll:
-//  2. A strip of project screens swoops in, twisting, and wraps into a ring
-//     that keeps rotating behind the words.
-//  3. The words split apart with a glitch; the strip unwinds and flies off to the top-right.
-//  4. The projects rise into a full-width grid, dimmed until hovered; more scrolling moves it up to its last row.
-// Scrolling back plays 4, 3 and 2 in reverse.
+const PROJECTS = [...WEBSITES, ...DEVICES.filter((p) => p.slug === "smart-tv")];
 
 const SERVICES = ["UX/UI", "Branding", "Photography", "Coding", "Illustrations", "Reels"];
-const RATIO = 1512 / 982; // project screenshots
+const RATIO = 1512 / 982;
 
-const WORDS_SECONDS = 1.1; // words slide in with the glitch, as soon as the page opens
-const FOLLOW = 9; // how quickly the story follows the scroll (lower = softer)
+const WORDS_SECONDS = 1.1;
+const FOLLOW = 9;
 
-// scroll timing (fractions of this section's scroll length)
-const ENTER = [0.02, 0.32]; // strip swoops in -> ring
-const EXIT = [0.38, 0.61]; // ring unwinds and flies away
-const SPLIT = [0.35, 0.55]; // words split + glitch away
-const GRID = [0.575, 0.84]; // projects pop into the grid (starts once the strip is out of sight, so the screen is never empty for long)
-const HEAD = [0.8, 0.93]; // grid title + button
-const DIM = 0.45; // opacity of a screen in the grid until it's hovered
-const SPIN_SPEED = 0.12; // ring rotation, radians per second
-const SCROLL_SPIN = 1.6; // extra rotation (radians) from scrolling through the ring part
-const TILT = -0.16; // ring seen a little from above (radians)
-const SEGMENTS = 24; // how smoothly each screen bends
+const ENTER = [0.02, 0.32];
+const EXIT = [0.38, 0.61];
+const SPLIT = [0.35, 0.55];
+const GRID = [0.575, 0.84];
+const HEAD = [0.8, 0.93];
+const DIM = 0.45;
+const SPIN_SPEED = 0.12;
+const SCROLL_SPIN = 1.6;
+const TILT = -0.16;
+const SEGMENTS = 24;
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (x) => x * x * (3 - 2 * x);
 const phase = (p, [a, b]) => clamp01((p - a) / (b - a));
 
-const VERT = /* glsl */ `
+const VERT =  `
   varying vec2 vUv;
   varying float vFar;
   uniform float uDepth;
@@ -48,11 +40,11 @@ const VERT = /* glsl */ `
   }
 `;
 
-const FRAG = /* glsl */ `
+const FRAG =  `
   uniform sampler2D map;
-  uniform vec2 uRes;      // screen size in px (for pixelation + corners)
-  uniform float uPixel;   // pixel block size, 1 = sharp
-  uniform float uGlitch;  // 0..1 rgb split + sliced rows
+  uniform vec2 uRes;
+  uniform float uPixel;
+  uniform float uGlitch;
   uniform float uAlpha;
   uniform float uTime;
   varying vec2 vUv;
@@ -62,9 +54,8 @@ const FRAG = /* glsl */ `
 
   void main() {
     vec2 uv = vUv;
-    if (!gl_FrontFacing) uv.x = 1.0 - uv.x; // inside of the ring reads the right way round
+    if (!gl_FrontFacing) uv.x = 1.0 - uv.x;
 
-    // rounded corners
     vec2 p = (vUv - 0.5) * uRes;
     vec2 q = abs(p) - (uRes * 0.5 - 12.0);
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 12.0;
@@ -83,7 +74,6 @@ const FRAG = /* glsl */ `
       texture2D(map, uv).g,
       texture2D(map, uv - vec2(off, 0.0)).b
     );
-    // pink / lime tint while glitching
     col = mix(col, col * vec3(1.0, 0.75, 0.95) + vec3(0.12, 0.0, 0.05), uGlitch * 0.5);
 
     float dim = vFar * 0.55 + (gl_FrontFacing ? 0.0 : 0.3);
@@ -101,7 +91,7 @@ function layoutFor(vw, vh) {
   const W = mobile ? vw * 0.66 : Math.min(vw * 0.3, vh * 0.42 * RATIO);
   const H = W / RATIO;
   const gap = W * 0.035;
-  const L = n * (W + gap); // whole strip length
+  const L = n * (W + gap);
   const R = L / (2 * Math.PI);
 
   const cols = mobile ? 3 : 4;
@@ -109,17 +99,16 @@ function layoutFor(vw, vh) {
   const headH = mobile ? 96 : vh * 0.23;
   const cellGap = mobile ? 8 : vw * 0.012;
   const availH = vh - headH - vh * 0.06;
-  const side = vw * (mobile ? 0.06 : 0.07); // space left and right of the grid
+  const side = vw * (mobile ? 0.06 : 0.07);
   const cellW = (vw - 2 * side - (cols - 1) * cellGap) / cols;
   const cellH = cellW / RATIO;
   const gridW = cols * cellW + (cols - 1) * cellGap;
   const gridH = rows * cellH + (rows - 1) * cellGap;
   const gridTop = headH + Math.max(0, availH - gridH) / 2;
-  const pan = Math.max(0, Math.ceil(gridH - availH)); // how far the grid runs below the screen
+  const pan = Math.max(0, Math.ceil(gridH - availH));
   return { n, vw, vh, W, H, gap, L, R, cols, cellW, cellH, cellGap, gridW, gridTop, headH, pan };
 }
 
-// `play`: wait for the preloader before the title and the screens animate in (it is the first thing on the home page).
 export default function ProjectsOrbit({ play = true }) {
   const scrollRef = useRef(null);
   const stageRef = useRef(null);
@@ -129,7 +118,6 @@ export default function ProjectsOrbit({ play = true }) {
   const [inView, setInView] = useState(false);
   const [box, setBox] = useState({ gridW: 0, headH: 0, pan: 0 });
 
-  // title animation when the section arrives
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => e.isIntersecting && setInView(true), { threshold: 0.15 });
     io.observe(scrollRef.current);
@@ -142,14 +130,13 @@ export default function ProjectsOrbit({ play = true }) {
     const canvas = canvasRef.current;
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // show the images exactly as they are
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(35, 1, 10, 20000);
     const loader = new THREE.TextureLoader();
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    // random reveal order in the grid, evenly spaced from 0 to 1
     const order = new Array(PROJECTS.length);
     PROJECTS.map((_, i) => [Math.random(), i])
       .sort((a, b) => a[0] - b[0])
@@ -159,8 +146,7 @@ export default function ProjectsOrbit({ play = true }) {
 
     const cards = PROJECTS.map((p) => {
       const geo = new THREE.PlaneGeometry(1, 1, SEGMENTS, 1);
-      const tex = loader.load(p.image, (t) => renderer.initTexture(t)); // upload now, not in the middle of scrolling
-      // sharp at any angle/size: full mipmaps + max anisotropic filtering
+      const tex = loader.load(p.image, (t) => renderer.initTexture(t));
       tex.minFilter = THREE.LinearMipmapLinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.generateMipmaps = true;
@@ -193,7 +179,6 @@ export default function ProjectsOrbit({ play = true }) {
       L = layoutFor(w, h);
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
-      // 1 world unit = 1 css px on the z = 0 plane
       camera.position.set(0, 0, h / 2 / Math.tan((camera.fov * Math.PI) / 360));
       camera.updateProjectionMatrix();
       setBox({ gridW: L.gridW, headH: L.headH, pan: L.pan });
@@ -201,7 +186,6 @@ export default function ProjectsOrbit({ play = true }) {
     resize();
     window.addEventListener("resize", resize);
 
-    // mouse position, to light up the hovered screen (touch screens have no hover: never dimmed there)
     const dims = window.matchMedia("(hover: hover)").matches;
     let mouse = null;
     const onMove = (e) => {
@@ -213,17 +197,14 @@ export default function ProjectsOrbit({ play = true }) {
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerleave", onLeave);
 
-    // ---- where a point of the strip is, in each state (s = distance along the strip, v = 0..1 across) ----
     const out = new THREE.Vector3();
     const ringPt = (s, v, turn) => {
       const a = (s / L.L) * Math.PI * 2 + turn;
       const x = L.R * Math.sin(a);
       const z = L.R * Math.cos(a) - L.R;
       const y = (v - 0.5) * L.H;
-      // tilt: seen a little from above
       return out.set(x, y * Math.cos(TILT) - z * Math.sin(TILT), y * Math.sin(TILT) + z * Math.cos(TILT));
     };
-    // twisting ribbon coming in low from the left
     const inPt = (q, v) => {
       const { vw, vh, H } = L;
       const cx = q;
@@ -233,7 +214,6 @@ export default function ProjectsOrbit({ play = true }) {
       const k = (v - 0.5) * H;
       return out.set(cx, cy + k * Math.cos(tw), cz + k * Math.sin(tw));
     };
-    // ribbon leaving up to the top right
     const exitPt = (q, v) => {
       const { vw, vh, H } = L;
       const cx = q * 0.92;
@@ -249,7 +229,7 @@ export default function ProjectsOrbit({ play = true }) {
     let last = 0;
     let spin = 0;
     let smooth = 0;
-    let wordsIn = 0; // 0..1: how far the words have slid in
+    let wordsIn = 0;
     const tmpA = new THREE.Vector3();
     const tmpB = new THREE.Vector3();
 
@@ -261,14 +241,12 @@ export default function ProjectsOrbit({ play = true }) {
       last = now;
 
       const r = el.getBoundingClientRect();
-      // pinned from when the section reaches the bottom of the nav until its end
       const stageH = stage.clientHeight;
       const navH = window.innerHeight - stageH;
       const scrolled = navH - r.top;
-      const story = r.height - stageH - L.pan; // the last bit of the scroll moves the grid up
+      const story = r.height - stageH - L.pan;
       const target = clamp01(scrolled / story);
       const pan = Math.min(L.pan, Math.max(0, scrolled - story));
-      // (dt = 0: the section just came on screen, so start from where the scroll is)
       smooth = reduce || !dt ? target : smooth + (target - smooth) * (1 - Math.exp(-dt * FOLLOW));
       const p = smooth;
 
@@ -288,15 +266,14 @@ export default function ProjectsOrbit({ play = true }) {
 
       cards.forEach((c, i) => {
         const start = i * (W + gap);
-        const f = start / L.L; // 0 = first screen of the strip
+        const f = start / L.L;
         const pos = c.geo.attributes.position.array;
-        const gi = ease(clamp01((tg - order[i] * 0.55) / 0.45)); // grid reveal for this card
+        const gi = ease(clamp01((tg - order[i] * 0.55) / 0.45));
         let alpha = 1;
-        const pixel = 1; // no pixelation: screens stay clean
+        const pixel = 1;
         const glitch = 0;
 
         if (tg > 0) {
-          // ---- grid ----
           const col = i % cols;
           const row = Math.floor(i / cols);
           const gx = (col - (cols - 1) / 2) * (cellW + cellGap);
@@ -304,7 +281,6 @@ export default function ProjectsOrbit({ play = true }) {
           for (let k = 0; k < c.uv.length / 2; k++) {
             const u = c.uv[k * 2];
             const v = c.uv[k * 2 + 1];
-            // clean reveal: rises a little and grows into place
             const sc = 0.92 + 0.08 * gi;
             pos[k * 3] = gx + (u - 0.5) * cellW * sc;
             pos[k * 3 + 1] = gy - (1 - gi) * 40 + (v - 0.5) * cellH * sc;
@@ -315,9 +291,8 @@ export default function ProjectsOrbit({ play = true }) {
           alpha = gi * (dims ? DIM + (1 - DIM) * c.hover : 1);
           c.mat.uniforms.uRes.value.set(cellW, cellH);
         } else {
-          // ---- strip: swoop in -> ring -> fly out ----
-          const mIn = ease(clamp01((te - (1 - f) * 0.5) / 0.5)); // the front of the strip settles first
-          const mOut = ease(clamp01((tx - (1 - f) * 0.45) / 0.55)); // ...and leaves first
+          const mIn = ease(clamp01((te - (1 - f) * 0.5) / 0.5));
+          const mOut = ease(clamp01((tx - (1 - f) * 0.45) / 0.55));
           for (let k = 0; k < c.uv.length / 2; k++) {
             const u = c.uv[k * 2];
             const v = c.uv[k * 2 + 1];
@@ -336,7 +311,7 @@ export default function ProjectsOrbit({ play = true }) {
             pos[k * 3 + 2] = tmpA.z;
           }
           alpha = clamp01(te * 6);
-          if (tg > 0) alpha = 0; // the strip is gone once the grid starts
+          if (tg > 0) alpha = 0;
           c.mat.uniforms.uRes.value.set(W, H);
         }
         c.geo.attributes.position.needsUpdate = true;
@@ -349,7 +324,6 @@ export default function ProjectsOrbit({ play = true }) {
       });
       renderer.render(scene, camera);
 
-      // words + labels (CSS uses these)
       const split = Math.max(ease(phase(p, SPLIT)), 1 - ease(wordsIn));
       const gl = split > 0.02 && split < 0.98 ? Math.sin(Math.PI * split) : 0;
       stage.style.setProperty("--split", split.toFixed(4));
@@ -362,7 +336,6 @@ export default function ProjectsOrbit({ play = true }) {
       raf = requestAnimationFrame(frame);
     };
 
-    // only animate while the section is on screen
     const vis = new IntersectionObserver(([e]) => {
       running = e.isIntersecting;
       last = 0;
@@ -396,7 +369,6 @@ export default function ProjectsOrbit({ play = true }) {
       <div ref={stageRef} className="orbit" style={{ "--grid-w": `${box.gridW}px`, "--head-h": `${box.headH}px` }}>
         <canvas ref={canvasRef} className="orbit__canvas" aria-hidden="true" />
 
-        {/* the words, in front of the rotating screens */}
         <h2 className="orbit__title">
           <span className="orbit__line orbit__line--a">
             <img className="orbit__marks" src={limeMarks} alt="" />
@@ -423,7 +395,6 @@ export default function ProjectsOrbit({ play = true }) {
           ))}
         </ul>
 
-        {/* grid title + button, once the projects settle */}
         <div className="orbit__head">
           <h3 className="orbit__head-title">
             Selected <span>Work</span>
@@ -433,7 +404,6 @@ export default function ProjectsOrbit({ play = true }) {
           </Link>
         </div>
 
-        {/* project names for screen readers (the screens themselves are drawn on the canvas) */}
         <ul className="orbit__sr">
           {PROJECTS.map((p, i) => (
             <li key={i}>{p.title}</li>

@@ -1,26 +1,22 @@
-/* Tall wrapper = the scroll length of the story. Raise it to make the story slower. */
 .orbit-scroll {
   position: relative;
-  height: calc(400vh + var(--pan, 0px)); /* + moving up the grid */
+  height: calc(400vh + var(--pan, 0px));
 }
 
-/* the stage stays pinned while .orbit-scroll scrolls past */
 .orbit {
   --pink: #ff0a7a;
   --lime: #e4ff00;
-  --split: 1; /* words start apart and slide in (ProjectsOrbit.jsx) */
+  --split: 1;
   --head: 0;
   --glitch: 0;
   --jx: 0px;
   position: sticky;
-  top: var(--nav-h, 0px); /* pinned just under the fixed nav */
+  top: var(--nav-h, 0px);
   height: calc(100vh - var(--nav-h, 0px));
   height: calc(100svh - var(--nav-h, 0px));
   overflow: hidden;
   color: #fff;
 }
-
-/* ---------- screens (WebGL canvas) ---------- */
 
 .orbit__canvas {
   position: absolute;
@@ -31,7 +27,6 @@
   display: block;
 }
 
-/* project names for screen readers only */
 .orbit__sr {
   position: absolute;
   width: 1px;
@@ -40,8 +35,6 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-/* ---------- WHAT I DO (in front of the screens) ---------- */
 
 .orbit__title {
   position: absolute;
@@ -84,7 +77,6 @@
   color: var(--lime);
 }
 
-/* glitch: pink/lime copies sliced and shifted while the words slide in and split */
 .orbit__word::before,
 .orbit__word::after {
   content: attr(data-text);
@@ -157,8 +149,6 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* ---------- small labels (fade out with the words) ---------- */
-
 .orbit__sub,
 .orbit__chips {
   position: absolute;
@@ -190,7 +180,6 @@
 
 .orbit__chips li {
   padding: 7px 14px 5px;
-  /* (no blur/backdrop effects here: keeps scrolling smooth) */
   border: 1.5px solid var(--pink);
   border-radius: 99px;
   font-family: "Bebas Neue", sans-serif;
@@ -213,8 +202,6 @@
 .is-in .orbit__chips li {
   translate: 0 0;
 }
-
-/* ---------- grid header ---------- */
 
 .orbit__head {
   position: absolute;

@@ -1,10 +1,6 @@
-// Draws one card image per service (the carousel shows images, so the title is part of the picture).
-// Each card: a background, a small illustration, the name in Bebas Neue and an arrow.
-// To use a real photo instead, give the service a `photo` (an imported image) and it becomes the background.
-
 const PINK = "#ff0a7a";
 const LIME = "#e4ff00";
-const W = 460; // card image size (2x the card on screen, so it stays sharp)
+const W = 460;
 const H = 512;
 
 export const SERVICES = [
@@ -30,8 +26,6 @@ const rr = (c, x, y, w, h, r) => {
   c.roundRect(x, y, w, h, r);
 };
 
-// ---------- backgrounds + illustrations ----------
-
 const ART = {
   dark(c) {
     const g = c.createLinearGradient(0, 0, 0, H);
@@ -39,7 +33,6 @@ const ART = {
     g.addColorStop(1, "#060607");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
-    // camera
     c.save();
     c.translate(W / 2, 205);
     c.fillStyle = "#2a2a2e";
@@ -80,7 +73,6 @@ const ART = {
     g.addColorStop(1, "#e2efff");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
-    // glossy blobs
     [
       [150, 150, 95, "#ff8fd0", "#b9a5ff"],
       [300, 120, 70, "#c7f3ff", "#ff9fe0"],
@@ -104,7 +96,6 @@ const ART = {
     g.addColorStop(1, "#c4005d");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
-    // app screens
     c.fillStyle = "rgba(255,255,255,.12)";
     rr(c, 60, 50, 160, 270, 22);
     c.fill();
@@ -121,7 +112,6 @@ const ART = {
     c.fillStyle = PINK;
     rr(c, 80, 250, 120, 40, 20);
     c.fill();
-    // toggles
     [130, 180, 230].forEach((y, i) => {
       c.fillStyle = i === 1 ? LIME : "rgba(255,255,255,.3)";
       rr(c, 300, y, 70, 32, 16);
@@ -140,14 +130,12 @@ const ART = {
     g.addColorStop(1, "#7a0040");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
-    // code lines
     const cols = [PINK, LIME, "#8ab4ff", "rgba(255,255,255,.35)"];
     for (let i = 0; i < 7; i++) {
       c.fillStyle = cols[i % cols.length];
       rr(c, 50 + (i % 3) * 30, 50 + i * 26, 80 + ((i * 53) % 150), 10, 5);
       c.fill();
     }
-    // </>
     c.save();
     c.shadowColor = PINK;
     c.shadowBlur = 30;
@@ -161,7 +149,6 @@ const ART = {
   lime(c) {
     c.fillStyle = LIME;
     c.fillRect(0, 0, W, H);
-    // asterisk
     c.save();
     c.translate(W / 2, 150);
     c.strokeStyle = "#111";
@@ -175,7 +162,6 @@ const ART = {
       c.stroke();
     }
     c.restore();
-    // pink scribble
     c.strokeStyle = PINK;
     c.lineWidth = 12;
     c.lineCap = "round";
@@ -193,13 +179,11 @@ const ART = {
     g.addColorStop(1, "#c70060");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
-    // film strip holes
     c.fillStyle = "rgba(0,0,0,.35)";
     for (let x = 22; x < W; x += 52) {
       rr(c, x, 18, 26, 20, 4);
       c.fill();
     }
-    // play button
     c.beginPath();
     c.arc(W / 2, 190, 90, 0, Math.PI * 2);
     c.fillStyle = "rgba(255,255,255,.18)";
@@ -216,8 +200,6 @@ const ART = {
     c.fill();
   },
 };
-
-// ---------- text, arrow and glossy edge ----------
 
 function drawTitle(c, title, color) {
   const words = title.toUpperCase().split(" ");
@@ -280,7 +262,6 @@ const loadImage = (src) =>
     img.src = src;
   });
 
-// Returns the carousel items: [{ src, alt, title, id }]
 export async function makeServiceCards(services = SERVICES) {
   await document.fonts.load('400 80px "Bebas Neue"').catch(() => {});
   return Promise.all(

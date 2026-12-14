@@ -3,11 +3,9 @@
   height: calc(100vh - var(--nav-h, 0px));
   height: calc(100svh - var(--nav-h, 0px));
   overflow: hidden;
-  background: #111; /* same as the hero */
+  background: #111;
   isolation: isolate;
 }
-
-/* ---------- ribbon (WebGL canvas) ---------- */
 
 .ribbon__canvas {
   position: absolute;
@@ -18,7 +16,6 @@
   pointer-events: none;
 }
 
-/* project names for screen readers only */
 .ribbon__sr {
   position: absolute;
   width: 1px;

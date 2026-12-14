@@ -1,26 +1,203 @@
 .work-page {
-  /* 1 design pixel: the page was designed at 1462 x 966 and scales to fit the screen */
   --u: min(calc(100vw / 1462), calc(100vh / 966));
   --nav-delay: 0.2s;
   --nav-h: calc(110 * var(--u));
   min-height: 100vh;
-  overflow-x: clip; /* not "hidden": that would stop sticky sections from pinning */
+  overflow-x: clip;
   background: #111;
   color: #fff;
 }
 
-/* the projects show behind the nav */
 .work-page main {
   margin-top: calc(-1 * var(--nav-h));
 }
 
 .work-page .navbar {
   --line: rgba(255, 255, 255, 0.85);
-  background: none;
+  background: #111;
 }
 
 @media (max-width: 760px) {
   .work-page {
     --nav-h: 64px;
+  }
+}
+
+.work-bar {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--nav-h) + 28 * var(--u));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  max-width: calc(100vw - 16px);
+}
+
+.work-tabs {
+  display: flex;
+  gap: calc(6 * var(--u));
+  padding: calc(6 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  white-space: nowrap;
+}
+
+.work-tabs__tab {
+  position: relative;
+  padding: calc(10 * var(--u)) calc(26 * var(--u)) calc(8 * var(--u));
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(26 * var(--u));
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease, transform 0.25s ease;
+}
+
+.work-tabs__tab sup {
+  margin-left: 0.3em;
+  font-size: 0.5em;
+  opacity: 0.6;
+}
+
+.work-tabs__tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.work-tabs__tab.is-active {
+  background: #e4ff00;
+  color: #111;
+}
+
+.work-tabs__tab:focus-visible {
+  outline: 2px solid #ff0a7a;
+  outline-offset: 2px;
+}
+
+.work-groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+}
+
+.work-groups__chip {
+  padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(6 * var(--u));
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(17, 17, 17, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(20 * var(--u));
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.work-groups__chip sup {
+  margin-left: 0.3em;
+  font-size: 0.55em;
+  opacity: 0.6;
+}
+
+.work-groups__chip:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 2px 2px 0 #ff0a7a;
+}
+
+.work-groups__chip.is-active {
+  border-color: #ff0a7a;
+  background: #ff0a7a;
+  color: #fff;
+}
+
+.work-groups__chip:focus-visible {
+  outline: 2px solid #e4ff00;
+  outline-offset: 2px;
+}
+
+.work-empty {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding-top: var(--nav-h);
+  box-sizing: border-box;
+}
+
+.work-empty__big {
+  margin: 0;
+  font-family: "Anton", "Impact", sans-serif;
+  font-size: calc(180 * var(--u));
+  line-height: 1;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 2px #e4ff00;
+  animation: work-empty-in 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+
+.work-empty__sub {
+  margin: calc(24 * var(--u)) 0 0;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: calc(28 * var(--u));
+  color: #c9c9c9;
+}
+
+@keyframes work-empty-in {
+  from { opacity: 0; transform: translateY(30px); }
+}
+
+@media (max-width: 760px) {
+  .work-bar {
+    top: calc(var(--nav-h) + 12px);
+    gap: 8px;
+  }
+  .work-groups {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+  .work-groups__chip {
+    flex-shrink: 0;
+    padding: 6px 10px 4px;
+    font-size: 15px;
+  }
+  .work-tabs {
+    gap: 2px;
+    padding: 4px;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .work-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .work-tabs__tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .work-tabs__tab {
+    padding: 7px 11px 5px;
+    font-size: 16px;
+  }
+  .work-empty__big {
+    font-size: 20vw;
+    -webkit-text-stroke-width: 1.5px;
+  }
+  .work-empty__sub {
+    font-size: 17px;
   }
 }

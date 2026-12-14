@@ -1,5 +1,3 @@
-/* Laid out on the design's grid: --u = 1 design pixel (designed at 1462 x 966), set on the page.
-   The frame is 1462 x 856 design pixels (the screen minus the 110px nav), centred. */
 .hero {
   --pink: #ff0a7a;
   --lime: #e4ff00;
@@ -22,8 +20,6 @@
   margin: 0;
 }
 
-/* ---------- PORTFOLIO: plays first ---------- */
-
 .hero__title {
   left: calc(72 * var(--u));
   top: calc(90 * var(--u));
@@ -43,7 +39,6 @@
   opacity: 0;
 }
 
-/* each letter drops from above, one after another like typing */
 .is-playing .hero__letter {
   animation: letter-drop 0.55s cubic-bezier(0.3, 1.25, 0.5, 1) calc(0.2s + var(--i) * 0.13s) both;
 }
@@ -54,7 +49,6 @@
   100% { opacity: 1; transform: none; }
 }
 
-/* the typing cursor: sits after the newest letter */
 .hero__letter::after {
   content: "";
   position: absolute;
@@ -83,8 +77,6 @@
   50% { opacity: 0; }
 }
 
-/* ---------- everything else: after PORTFOLIO ---------- */
-
 .hero__sub {
   left: calc(78 * var(--u));
   top: calc(366 * var(--u));
@@ -97,7 +89,6 @@
   clip-path: inset(0 100% 0 0);
 }
 
-/* outline text is "written" left to right */
 .is-playing .hero__sub {
   animation: wipe-in 1s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--after) + 0.25s) both;
 }
@@ -156,8 +147,6 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- button ---------- */
-
 .hero__cta {
   left: calc(78 * var(--u));
   top: calc(607 * var(--u));
@@ -181,7 +170,6 @@
   transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
-/* lime outline box behind the button */
 .hero__cta-box {
   position: absolute;
   left: calc(95 * var(--u));
@@ -192,8 +180,6 @@
   transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
-/* hover: lime sweeps over the pink, the button sinks into its frame,
-   the frame turns pink and meets it, the arrow turns to point right */
 .hero__cta-face {
   background:
     linear-gradient(var(--lime), var(--lime)) left / 0% 100% no-repeat,
@@ -259,8 +245,6 @@
   to { opacity: 1; transform: none; }
 }
 
-/* ---------- doodles ---------- */
-
 .hero__mark {
   height: auto;
   opacity: 0;
@@ -314,8 +298,6 @@
   to { stroke-dashoffset: 0; }
 }
 
-/* ---------- photo: in front of the last letters ---------- */
-
 .hero__photo {
   left: calc(763 * var(--u));
   top: calc(-31 * var(--u));
@@ -326,8 +308,6 @@
   user-select: none;
 }
 
-/* the photo turns into particles under the mouse (ParticlePhoto.jsx):
-   the sharp image shows at rest, the canvas only while particles are moving */
 .particle-photo img {
   display: block;
   width: 100%;
@@ -359,8 +339,6 @@
   from { opacity: 0; transform: translateY(18%) scale(0.85) rotate(4deg); }
   to { opacity: 1; transform: none; }
 }
-
-/* ---------- small screens: stacked ---------- */
 
 @media (max-width: 760px) {
   .hero {

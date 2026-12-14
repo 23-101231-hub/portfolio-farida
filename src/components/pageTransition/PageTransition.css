@@ -1,0 +1,98 @@
+.pt {
+  --pink: #fb0477;
+  --lime: #eaff00;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: all;
+  overflow: hidden;
+}
+
+.pt__strip {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: #0b0b0b;
+  transform: scaleX(0);
+}
+.pt__strip--left {
+  transform-origin: left;
+}
+.pt__strip--right {
+  transform-origin: right;
+}
+.pt--cover .pt__strip {
+  animation: pt-in 0.26s steps(5, end) var(--d) both;
+}
+@keyframes pt-in {
+  0% { transform: scaleX(0); box-shadow: 0 0 0 transparent; }
+  40% { transform: translateX(var(--j)) scaleX(0.6); box-shadow: -8px 0 0 var(--pink), 8px 0 0 var(--lime); }
+  70% { transform: translateX(calc(var(--j) * -0.5)) scaleX(1.05); box-shadow: 6px 0 0 var(--pink), -6px 0 0 var(--lime); }
+  100% { transform: scaleX(1.02); box-shadow: 0 0 0 transparent; }
+}
+.pt--hold .pt__strip {
+  transform: scaleX(1.02);
+}
+.pt--reveal .pt__strip {
+  transform: scaleX(1.02);
+  animation: pt-out 0.3s steps(5, end) var(--d) both;
+}
+.pt--reveal .pt__strip--left {
+  transform-origin: right;
+}
+.pt--reveal .pt__strip--right {
+  transform-origin: left;
+}
+@keyframes pt-out {
+  0% { transform: scaleX(1.02); }
+  35% { transform: translateX(var(--j)) scaleX(0.8); box-shadow: -8px 0 0 var(--pink), 8px 0 0 var(--lime); }
+  70% { transform: translateX(calc(var(--j) * -0.6)) scaleX(0.3); box-shadow: 6px 0 0 var(--lime), -6px 0 0 var(--pink); }
+  100% { transform: scaleX(0); box-shadow: 0 0 0 transparent; }
+}
+
+.pt__black {
+  position: absolute;
+  inset: 0;
+  background: #0b0b0b;
+  opacity: 0;
+}
+.pt--hold .pt__black {
+  opacity: 1;
+}
+
+.pt__scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+  opacity: 0;
+}
+.pt--hold .pt__scan {
+  opacity: 1;
+}
+
+.is-page-glitching #root main {
+  animation: pt-page 0.45s steps(6, end) both;
+}
+@keyframes pt-page {
+  0% { transform: none; filter: none; }
+  20% { transform: translateX(-1.2vw); clip-path: inset(0 0 0 0); filter: drop-shadow(-6px 0 0 #fb0477) drop-shadow(6px 0 0 #eaff00); }
+  40% { transform: translateX(1vw) skewX(-3deg); clip-path: inset(8% 0 12% 0); }
+  60% { transform: translateX(-0.6vw); clip-path: inset(20% 0 4% 0); filter: drop-shadow(5px 0 0 #fb0477) drop-shadow(-5px 0 0 #eaff00); }
+  80% { transform: translateX(0.8vw) skewX(2deg); clip-path: inset(3% 0 25% 0); }
+  100% { transform: none; filter: none; }
+}
+
+.pt--calm {
+  background: #0b0b0b;
+}
+.pt--calm.pt--cover {
+  animation: pt-fade-in 0.18s ease both;
+}
+.pt--calm.pt--reveal {
+  animation: pt-fade-in 0.2s ease reverse both;
+}
+@keyframes pt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

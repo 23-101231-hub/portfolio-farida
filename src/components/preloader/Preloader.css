@@ -47,7 +47,6 @@
   }
 }
 
-/* Exit: logo lifts away and the white curtain slides up */
 .preloader--leaving {
   transform: translateY(-100%);
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import LOGO_LETTERS from "../preloader/logoPaths";
 import { ArrowUpRight } from "../navbar/Navbar";
 import "./Footer.css";
 
-// Contact links. `value` is the small text under each one, `href` is where it goes.
-const CONTACTS = [
+export const CONTACTS = [
   { id: "email", label: "Email", value: "faridahu8@gmail.com", href: "mailto:faridahu8@gmail.com" },
   { id: "behance", label: "Behance", value: "behance.net/faridarashad", href: "https://www.behance.net/faridarashad" },
   {
@@ -15,7 +15,7 @@ const CONTACTS = [
   },
 ];
 
-function Icon({ id }) {
+export function Icon({ id }) {
   if (id === "email")
     return (
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -41,7 +41,6 @@ export default function Footer() {
     <footer ref={ref} className={`footer ${inView ? "is-in" : ""}`} id="contact">
       <div className="footer__frame">
         <div className="footer__top">
-          {/* the Fofa logo draws itself, then fills (like the preloader) */}
           <svg className="footer__logo" viewBox="25 30 532 248" role="img" aria-label="Fofa">
             {LOGO_LETTERS.map(({ id, d }, i) => (
               <path key={id} d={d} pathLength="1" fillRule="evenodd" style={{ "--i": i }} />
@@ -83,6 +82,9 @@ export default function Footer() {
         <p className="footer__credit">
           <span aria-hidden="true" />
           Farida Rashad - Portfolio 2026
+          <Link to="/sitemap" className="footer__sitemap">
+            Site map
+          </Link>
           <span aria-hidden="true" />
         </p>
       </div>

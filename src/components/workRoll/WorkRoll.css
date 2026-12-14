@@ -1,12 +1,11 @@
 .work-roll {
-  --w: calc(541 * var(--u)); /* card width (the height follows each image, so nothing is cropped) */
-  --mid: calc(471 * var(--u)); /* centre of the middle screen, from the top */
+  --w: calc(740 * var(--u));
+  --mid: calc((100svh + var(--nav-h, 0px)) / 2);
   position: relative;
   height: calc(100vh + var(--scroll));
   height: calc(100svh + var(--scroll));
 }
 
-/* the stage stays pinned while .work-roll scrolls past; it starts behind the nav */
 .work-roll__stage {
   position: sticky;
   top: 0;
@@ -15,8 +14,6 @@
   overflow: hidden;
   isolation: isolate;
 }
-
-/* ---------- background: the current project, blurred ---------- */
 
 .work-roll__bg {
   position: absolute;
@@ -38,19 +35,17 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.3); /* keeps the nav and the title readable on light projects */
+  background: rgba(0, 0, 0, 0.3);
 }
 
 @keyframes work-roll-fade {
   from { opacity: 0; }
 }
 
-/* ---------- screens ---------- */
-
-.work-roll__column {
+.work-roll__row {
   position: absolute;
   inset: 0;
-  clip-path: inset(var(--nav-h, 0px) 0 0 0); /* the screens disappear at the nav's line, never behind it */
+  clip-path: inset(var(--nav-h, 0px) 0 0 0);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -63,97 +58,93 @@
   translate: 0 -50%;
   width: var(--w);
   box-sizing: border-box;
-  border: 1.5px solid #e6d9ae;
+  border: 1.5px solid transparent;
   border-radius: 3px;
+  transition: border-color 0.35s ease;
+  cursor: pointer;
   overflow: hidden;
-  visibility: hidden; /* until it's placed */
+  visibility: hidden;
   will-change: transform;
+}
+
+.work-roll__card.is-current,
+.work-roll__card.is-hovered {
+  border-color: #e6d9ae;
+}
+
+.work-roll__link {
+  display: block;
+}
+
+.work-roll__link:focus-visible {
+  outline: 2px solid #eaff00;
+  outline-offset: -2px;
 }
 
 .work-roll__card img {
   width: 100%;
   height: auto;
-  aspect-ratio: auto 1512 / 982; /* until the image loads */
+  aspect-ratio: auto 1512 / 982;
   display: block;
 }
 
-/* ---------- title: one word on each side of the screens ---------- */
-
-.work-roll__title {
+.work-roll__card--phone {
+  --ph: calc(var(--w) * 982 / 1512);
+  --pw: calc(var(--ph) * 0.49);
+  left: calc(50% - var(--pw) / 2);
+  width: var(--pw);
+  border: 0;
+  border-radius: calc(var(--pw) * 0.14);
+  overflow: visible;
+}
+.work-roll__card--phone.is-current,
+.work-roll__card--phone.is-hovered {
+  border-color: transparent;
+}
+.work-roll__phone {
+  position: relative;
+  display: block;
+  padding: calc(var(--pw) * 0.035);
+  border-radius: calc(var(--pw) * 0.14);
+  background: #0b0b0b;
+  box-shadow:
+    inset 0 0 0 1.5px #3a3a3a,
+    0 30px 60px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease;
+}
+.work-roll__card--phone.is-current .work-roll__phone,
+.work-roll__card--phone.is-hovered .work-roll__phone {
+  box-shadow:
+    inset 0 0 0 1.5px #e6d9ae,
+    0 30px 60px rgba(0, 0, 0, 0.55);
+}
+.work-roll__phone::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  margin: 0;
-  font-family: "Anton", "Impact", sans-serif;
-  font-weight: 400;
-  font-size: min(7.4vw, calc(170 * var(--u)));
-  line-height: 1.15;
-  color: #fff;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
+  z-index: 1;
+  top: calc(var(--pw) * 0.065);
+  left: 50%;
+  width: 30%;
+  height: calc(var(--pw) * 0.07);
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #0b0b0b;
 }
-
-.work-roll__word {
-  position: absolute;
-  top: var(--mid); /* level with the middle screen */
-  width: calc(50% - 320 * var(--u)); /* the space beside the screens */
-  text-align: center;
-  transform: translateY(-50%);
-}
-
-.work-roll__word--left {
-  left: 0;
-}
-
-.work-roll__word--right {
-  right: 0;
-}
-
-.work-roll__word > span {
-  display: inline-block;
-  clip-path: inset(0 -10% 100% -10%);
-  translate: 0 30%;
-}
-
-.work-roll.is-playing .work-roll__word > span {
-  animation: work-roll-rise 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) 0.2s both;
-}
-
-.work-roll.is-playing .work-roll__word--right > span {
-  animation-delay: 0.35s;
-}
-
-@keyframes work-roll-rise {
-  to { clip-path: inset(-20% -10% -20% -10%); translate: 0 0; }
+.work-roll__card--phone img {
+  aspect-ratio: 440 / 956;
+  object-fit: cover;
+  border-radius: calc(var(--pw) * 0.11);
 }
 
 @media (max-width: 760px) {
   .work-roll {
     --w: min(84vw, 60vh);
-    --mid: calc(35svh + var(--w) * 0.3);
-  }
-  /* no room beside the screens: the words go to the two sides above them */
-  .work-roll__title {
-    font-size: min(16.5vw, 9svh);
-  }
-  .work-roll__word {
-    top: calc(64px + 13svh / 2);
-    width: auto;
-  }
-  .work-roll__word--left {
-    left: 5vw;
-  }
-  .work-roll__word--right {
-    right: 5vw;
+    --mid: calc(50svh + 32px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .work-roll__bg img {
     animation: none;
-  }
-  .work-roll__word > span {
-    animation: none !important;
-    clip-path: none;
-    translate: 0 0;
   }
 }

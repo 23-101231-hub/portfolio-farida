@@ -4,3 +4,14 @@ body {
   background: #111111;
   color: #fff;
 }
+
+* {
+  font-synthesis: none;
+}
+body,
+input,
+textarea,
+select,
+button {
+  font-family: "Bebas Neue", sans-serif;
+}
