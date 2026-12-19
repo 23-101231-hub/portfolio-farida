@@ -3,6 +3,7 @@ import Navbar from "../../components/navbar/Navbar";
 import Footer, { CONTACTS, Icon } from "../../components/footer/Footer";
 import CallSection from "../../components/callSection/CallSection";
 import BriefSection from "../../components/briefSection/BriefSection";
+import { supabase } from "../../utils/supabase";
 import "./ContactPage.css";
 
 const EMAIL = CONTACTS.find((c) => c.id === "email");
@@ -60,6 +61,8 @@ const FieldIcon = ({ kind }) => (
 
 export default function ContactPage({ play = true }) {
   const [open, setOpen] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
   const form = useRef(null);
 
   useEffect(() => {
@@ -68,16 +71,31 @@ export default function ContactPage({ play = true }) {
     return () => clearTimeout(t);
   }, [play]);
 
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
+    if (sending) return;
     const f = new FormData(form.current);
     const name = f.get("name").trim();
     const from = f.get("email").trim();
     const message = f.get("message").trim();
     const subject = `Hello from ${name}`;
     const body = `${message}\n\n${name}\n${from}`;
+
+    setSending(true);
+    const saved =
+      supabase &&
+      !(await supabase
+        .from("contact_messages")
+        .insert({ sender_name: name, sender_email: from, subject, message, status: "unread" })).error;
+    setSending(false);
+
     setOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    if (saved) {
+      setSent(true);
+      form.current && form.current.reset();
+      return;
+    }
     setTimeout(() => {
       window.location.href = `${EMAIL.href}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       form.current && form.current.reset();
@@ -122,8 +140,8 @@ export default function ContactPage({ play = true }) {
               </label>
 
               <div className="book__actions">
-                <button type="submit" className="book__send">
-                  Send it <span aria-hidden="true">→</span>
+                <button type="submit" className="book__send" disabled={sending}>
+                  {sending ? "Sending…" : "Send it"} <span aria-hidden="true">→</span>
                   <svg className="book__send-ticks" viewBox="0 0 50 40" aria-hidden="true">
                     <path d="M8 34 L20 8 M22 36 L42 18 M30 40 L48 38" />
                   </svg>
@@ -154,7 +172,7 @@ export default function ContactPage({ play = true }) {
               tabIndex={open ? -1 : 0}
             >
               <CoverArt />
-              <span className="book__hint">tap to open ✦</span>
+              <span className="book__hint" role="status">{sent ? "message sent, thank you ✦" : "tap to open ✦"}</span>
             </button>
             <div className="book__face book__face--back">
               <CoverArt />
