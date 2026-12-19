@@ -2,17 +2,17 @@ import { useSearchParams } from "react-router-dom";
 import Navbar from "../../components/navbar/Navbar";
 import WorkRoll from "../../components/workRoll/WorkRoll";
 import Footer from "../../components/footer/Footer";
-import { ALL_WORK as PROJECTS, CATEGORIES } from "../../components/intro/projects";
+import useWork from "../../utils/useWork";
 import "./WorkPage.css";
 
 const ALL = "All";
-const WITH_IMAGE = PROJECTS.filter((p) => p.image && p.work !== false);
 const inCategory = (p, c) => c === ALL || [].concat(p.category || []).includes(c);
 const toParam = (c) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export default function WorkPage({ play = true }) {
   const [params, setParams] = useSearchParams();
-  const tabs = [ALL, ...CATEGORIES];
+  const { visible: WITH_IMAGE, categories } = useWork();
+  const tabs = [ALL, ...categories];
   const current = tabs.find((c) => toParam(c) === params.get("type")) || ALL;
   const inTab = WITH_IMAGE.filter((p) => inCategory(p, current));
   const groups = current === ALL ? [] : [...new Set(inTab.map((p) => p.group).filter(Boolean))];

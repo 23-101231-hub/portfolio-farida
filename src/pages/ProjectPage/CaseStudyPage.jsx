@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import Navbar, { ArrowUpRight } from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
 import { caseStudyFor } from "../../components/intro/caseStudies";
-import { VISIBLE, findProject } from "./ProjectPage";
+import useWork from "../../utils/useWork";
 import { DeviceGallery, Palette, ScrollWords, pad, useReveal } from "./parts";
 import { Crazy8 } from "./SketchSections";
 import Sketch from "./Sketch";
@@ -53,8 +53,9 @@ export default function CaseStudyPage({ play = true }) {
   const wireNo = useRef(null);
   const wireName = useRef(null);
   useReveal(root, slug);
+  const { visible, find, ready } = useWork();
 
-  const project = findProject(slug);
+  const project = find(slug);
   const cs = project ? caseStudyFor(project) : null;
 
   useEffect(() => {
@@ -135,10 +136,10 @@ export default function CaseStudyPage({ play = true }) {
     };
   }, [slug]);
 
-  if (!project) return <Navigate to="/work" replace />;
+  if (!project) return ready ? <Navigate to="/work" replace /> : null;
   if (!cs.hasCase) return <Navigate to={`/work/${slug}`} replace />;
 
-  const withCase = VISIBLE.filter((p) => caseStudyFor(p).hasCase);
+  const withCase = visible.filter((p) => caseStudyFor(p).hasCase);
   const nextCase =
     withCase[
       (withCase.findIndex((p) => p.slug === slug) + 1) % withCase.length

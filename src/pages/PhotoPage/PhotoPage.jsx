@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Navbar from "../../components/navbar/Navbar";
-import { PHOTOS } from "../../components/intro/projects";
-import ProjectPage, { findProject } from "../ProjectPage/ProjectPage";
+import ProjectPage from "../ProjectPage/ProjectPage";
+import useWork from "../../utils/useWork";
 import "./PhotoPage.css";
 
 const pad3 = (n) => String(n).padStart(3, "0");
@@ -48,12 +48,13 @@ function shutterSound() {
 
 export function WorkItem({ play }) {
   const { slug } = useParams();
-  const p = findProject(slug);
+  const p = useWork().find(slug);
   return p && p.category === "Photography" ? <PhotoPage play={play} /> : <ProjectPage play={play} />;
 }
 
 export default function PhotoPage({ play = true }) {
   const { slug } = useParams();
+  const PHOTOS = useWork().visible.filter((p) => p.category === "Photography");
   const start = Math.max(0, PHOTOS.findIndex((p) => p.slug === slug));
   const [i, setI] = useState(start);
   const [flash, setFlash] = useState(0);
@@ -62,9 +63,10 @@ export default function PhotoPage({ play = true }) {
 
   const go = useCallback((d) => setI((v) => (v + d + n) % n), [n]);
 
+  const shownSlug = photo && photo.slug;
   useEffect(() => {
-    window.history.replaceState(window.history.state, "", `/work/${PHOTOS[i].slug}`);
-  }, [i]);
+    if (shownSlug) window.history.replaceState(window.history.state, "", `/work/${shownSlug}`);
+  }, [shownSlug]);
 
   useEffect(() => {
     const onKey = (e) => {

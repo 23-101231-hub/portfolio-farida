@@ -2,15 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Navbar, { ArrowUpRight } from "../../components/navbar/Navbar";
 import Footer from "../../components/footer/Footer";
-import { ALL_WORK } from "../../components/intro/projects";
 import { caseStudyFor } from "../../components/intro/caseStudies";
 import { pad, useReveal } from "./parts";
 import Laptop from "./Laptop";
+import useWork from "../../utils/useWork";
 import "./ProjectPage.css";
-
-const ALL = ALL_WORK.filter((p) => p.image);
-export const VISIBLE = ALL.filter((p) => p.work !== false);
-export const findProject = (slug) => ALL.find((p) => p.slug === slug);
 
 const kindOf = (p) => [].concat(p.category || [])[0];
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -42,8 +38,9 @@ export default function ProjectPage({ play = true }) {
   const root = useRef(null);
   const [chapter, setChapter] = useState(0);
   useReveal(root, slug);
+  const { visible, find, ready } = useWork();
 
-  const project = findProject(slug);
+  const project = find(slug);
   const cs = project ? caseStudyFor(project) : null;
   const chapters = project ? storyOf(project, cs) : [];
 
@@ -99,12 +96,12 @@ export default function ProjectPage({ play = true }) {
     };
   }, [slug]);
 
-  if (!project) return <Navigate to="/work" replace />;
+  if (!project) return ready ? <Navigate to="/work" replace /> : null;
 
-  const index = VISIBLE.findIndex((p) => p.slug === slug);
-  const next = VISIBLE[(index + 1) % VISIBLE.length];
+  const index = visible.findIndex((p) => p.slug === slug);
+  const next = visible[(index + 1) % visible.length];
   const kind = kindOf(project);
-  const statement = cs.statement || cs.problem || cs.tagline || "";
+  const statement = project.statement || cs.statement || cs.problem || cs.tagline || "";
   const credits = [
     ["Project", project.title],
     ["Design", "Farida Rashad"],
